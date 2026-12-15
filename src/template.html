@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#519fef">
+<meta name="description" content="Grow a tiny kingdom by merging matching tiles in a hand-crafted pixel valley. Play for free and save your progress on this device.">
+<title>Merge Kingdom</title>
+<link rel="icon" href="data:,">
+<style>/* styles */</style>
+</head>
+<body>
+<div id="world" aria-hidden="true"></div>
+<div id="loading" role="status">Growing the valley...</div>
+<noscript>Enable JavaScript to play Merge Kingdom.</noscript>
+<main hidden id="game" aria-label="Merge Kingdom">
+  <div class="tools">
+    <button class="key" id="sound" aria-label="Mute sound" title="Mute sound (M)"></button>
+    <button class="key" id="help" aria-label="How to play" title="How to play (?)"><i data-icon="help"></i></button>
+    <button class="key" id="settings" aria-label="Settings" title="Settings"><i data-icon="gear"></i></button>
+  </div>
+  <h1><img id="logo" alt="Merge Kingdom" draggable="false"></h1>
+  <div class="layout">
+    <section aria-label="Kingdom board" id="wood">
+      <div class="grain"></div>
+      <b class="bolt"></b><b class="bolt"></b><b class="bolt"></b><b class="bolt"></b>
+      <div id="board" aria-label="5 by 5 plots"></div>
+    </section>
+    <div id="stats" class="panel">
+      <div class="levelRow"><i data-icon="crown"></i><span id="level"></span><small id="xp"></small></div>
+      <div id="bar" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <div class="counters">
+        <button id="market" title="Spend coins at the market"><i data-icon="coin"></i><span id="coins"></span><b>+</b></button>
+        <div class="moves"><span id="moves"></span> <span id="moveLabel">Moves</span></div>
+      </div>
+    </div>
+    <div class="panel" id="quest">
+      <h2><b></b>Royal Quest<b></b></h2>
+      <img id="goal" draggable="false" alt="">
+      <div id="task"></div>
+      <div class="reward"><i data-icon="coin"></i><span id="prize"></span> coins</div>
+    </div>
+    <button id="plant" class="key gold" title="Plant up to 3 seeds (P)"><i data-icon="sprout"></i><span>Plant Seeds</span></button>
+    <div class="extras">
+      <button id="undo" class="key" title="Undo (Z)"><i data-icon="undo"></i>Undo</button>
+      <button id="journal" class="key" title="Kingdom journal (J)"><i data-icon="book"></i>Journal<b hidden id="notice"></b></button>
+    </div>
+  </div>
+  <div class="hint"><i data-icon="hand"></i><span id="hint"></span><span id="toast" role="status" aria-live="polite"></span></div>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <div class="panel sheet">
+    <button class="key" id="close" aria-label="Close"><i data-icon="close"></i></button>
+    <h2 id="title"></h2>
+    <div id="content"></div>
+  </div>
+</dialog>
+<script>/* game */</script>
+</body>
+</html>
