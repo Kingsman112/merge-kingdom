@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Merge Kingdom</title>
+  <style>
+    :root { --ink:#243047; --muted:#6e7890; --cream:#fffaf0; --gold:#f7b84b; --green:#8bcf83; --panel:#ffffffd9; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:linear-gradient(145deg,#dff5e2,#fff1c9); }
+    .wrap { width:min(980px,94vw); margin:auto; padding:28px 0 38px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; }
+    h1 { margin:0; font-size:clamp(2rem,5vw,3.3rem); letter-spacing:-.06em; }
+    .subtitle { color:var(--muted); margin:4px 0 0; }
+    button { border:0; border-radius:14px; padding:11px 16px; font-weight:800; color:var(--ink); background:#fff; box-shadow:0 4px 0 #d8d7ce; cursor:pointer; }
+    button:active { transform:translateY(3px); box-shadow:0 1px 0 #d8d7ce; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .stat,.card { background:var(--panel); border:1px solid #fff; border-radius:20px; padding:14px 16px; box-shadow:0 10px 30px #78935b18; }
+    .stat span { display:block; font-size:.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; font-weight:800; }
+    .stat strong { font-size:1.45rem; }
+    main { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:start; }
+    .board-card { background:#9acb8e; padding:16px; border-radius:25px; box-shadow:inset 0 0 0 4px #ffffff66,0 15px 30px #6b8c5225; }
+    .board { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; aspect-ratio:1; }
+    .cell { border:0; border-radius:16px; background:#bce1aa; box-shadow:inset 0 -5px #86ba79; font-size:clamp(1.6rem,6vw,3rem); cursor:pointer; transition:.12s; }
+    .cell:hover { filter:brightness(1.05); transform:scale(1.025); }
+    .cell.empty { background:#a8d39a; }
+    .cell.selected { outline:4px solid #fff6a6; transform:scale(1.04); }
+    .hint { text-align:center; color:#37603a; font-weight:700; margin:12px 0 0; }
+    h2 { margin:0 0 10px; font-size:1.15rem; }
+    .card + .card { margin-top:14px; }
+    .levels { display:grid; gap:7px; }
+    .level { display:flex; align-items:center; gap:9px; padding:8px; border-radius:12px; background:#fff8; }
+    .level b { font-size:1.4rem; }
+    .level small { color:var(--muted); }
+    .locked { opacity:.45; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); background:var(--ink); color:white; padding:12px 18px; border-radius:99px; opacity:0; transition:.25s; pointer-events:none; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media(max-width:720px) { main { grid-template-columns:1fr; } header { align-items:flex-start; } .stats { grid-template-columns:repeat(3,1fr); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div><h1>Merge Kingdom</h1><p class="subtitle">Combine, discover, and grow your tiny realm.</p></div><button id="newGame">New game</button></header>
+    <section class="stats"><div class="stat"><span>Coins</span><strong id="coins">0</strong></div><div class="stat"><span>Best level</span><strong id="best">1</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div></section>
+    <main><section class="board-card"><div id="board" class="board"></div><p class="hint">Click two matching tiles to merge them.</p></section><aside><div class="card"><h2>Kingdom journal</h2><p id="message">Your first villagers are waiting. Start by merging two grass tiles!</p></div><div class="card"><h2>Discoveries</h2><div id="levels" class="levels"></div></div></aside></main>
+  </div><div id="toast" class="toast"></div>
+  <script>
+    const icons=['🌱','🌿','🌳','🏠','🏰','👑','🏯','🌟'];
+    const names=['Sprout','Bush','Tree','Cottage','Castle','Crown','Citadel','Wonder'];
+    let tiles, selected=null, coins=0, moves=0, best=1;
+    const board=document.querySelector('#board');
+    const save=()=>localStorage.mergeKingdom=JSON.stringify({tiles,coins,moves,best});
+    const load=()=>{try{const x=JSON.parse(localStorage.mergeKingdom); if(x?.tiles?.length===25){tiles=x.tiles;coins=x.coins||0;moves=x.moves||0;best=x.best||1;return true}}catch(e){} return false};
+    function start(){ tiles=Array(25).fill(0); for(let i=0;i<7;i++) tiles[Math.floor(Math.random()*25)]=0; for(let i=0;i<8;i++){let p=Math.floor(Math.random()*25); if(tiles[p]===0) tiles[p]=1;} coins=0;moves=0;best=1;selected=null;save();render(); }
+    function render(){ board.innerHTML=''; tiles.forEach((v,i)=>{const b=document.createElement('button');b.className='cell '+(v===0?'empty':'')+(selected===i?' selected':'');b.textContent=v?icons[v-1]:'';b.onclick=()=>pick(i);board.append(b)}); document.querySelector('#coins').textContent=coins;document.querySelector('#moves').textContent=moves;document.querySelector('#best').textContent=best; document.querySelector('#message').textContent=`You have discovered ${names[best-1]||'a new wonder'}. Keep merging to expand the kingdom!`; document.querySelector('#levels').innerHTML=names.map((n,i)=>`<div class="level ${i+1>best?'locked':''}"><b>${icons[i]}</b><div><strong>${n}</strong><br><small>${i+1>best?'Locked':'Discovered'}</small></div></div>`).join(''); }
+    function pick(i){ if(!tiles[i]){toast('That plot is empty.');return} if(selected===null){selected=i;render();return} if(selected===i){selected=null;render();return} if(tiles[selected]!==tiles[i]){toast('Only matching tiles can merge.');selected=i;render();return} const level=tiles[i]; tiles[i]=Math.min(level+1,icons.length); tiles[selected]=0; coins+=level*10; moves++; best=Math.max(best,tiles[i]); selected=null; save(); render(); toast(level===icons.length?'The kingdom is complete!':'✨ New discovery: '+names[tiles[i]-1]); }
+    function toast(t){const x=document.querySelector('#toast');x.textContent=t;x.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>x.classList.remove('show'),1800)}
+    document.querySelector('#newGame').onclick=()=>{if(confirm('Start a fresh kingdom?'))start()}; if(!load())start(); else render();
+  </script>
+</body>
+</html>
